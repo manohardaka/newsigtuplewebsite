@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaSaaS — The platform that makes your data work harder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --blue-900: #042C53;
+    --navy: #071832;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --text-primary: #F0F6FF;
+    --text-secondary: rgba(210,228,255,0.7);
+    --text-muted: rgba(160,195,240,0.5);
+    --surface: rgba(7,24,50,0.95);
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(100,160,230,0.15);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,24,50,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: 1.25rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-400); }
+
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 0.875rem; color: var(--text-secondary);
+    cursor: pointer; border: none; background: transparent;
+    transition: all 0.2s; position: relative; white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--text-primary); background: var(--glass); }
+  .nav-link.active { color: var(--blue-200); }
+
+  .nav-dropdown { position: relative; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: calc(100% + 8px); left: 0;
+    background: rgba(10,30,65,0.98); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 8px; min-width: 180px;
+    backdrop-filter: blur(20px);
+  }
+  .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+  .nav-dropdown-item {
+    display: block; padding: 8px 12px; border-radius: 8px;
+    font-size: 0.875rem; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-dropdown-item:hover { color: var(--text-primary); background: var(--glass); }
+
+  .nav-cta {
+    padding: 8px 20px; border-radius: 8px;
+    background: var(--blue-600); color: #fff;
+    font-size: 0.875rem; font-weight: 500;
+    cursor: pointer; border: none; margin-left: 8px;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--blue-400); transform: translateY(-1px); }
+
+  .hero {
+    min-height: calc(100vh - 60px);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 4rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(55,138,221,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(55,138,221,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(55,138,221,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .hero-content { position: relative; max-width: 760px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 100px;
+    background: rgba(55,138,221,0.12); border: 1px solid rgba(55,138,221,0.3);
+    font-size: 0.8rem; color: var(--blue-200); margin-bottom: 2rem;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-400); }
+
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #85B7EB 0%, #378ADD 40%, #B5D4F4 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--text-secondary);
+    line-height: 1.7; margin-bottom: 2.5rem; max-width: 560px; margin-left: auto; margin-right: auto;
+  }
+
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 14px 28px; border-radius: 10px;
+    background: var(--blue-600); color: #fff;
+    font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--blue-400); transform: translateY(-2px); }
+  .btn-outline {
+    padding: 14px 28px; border-radius: 10px;
+    background: transparent; color: var(--text-primary);
+    border: 1px solid var(--card-border);
+    font-size: 0.95rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--glass); transform: translateY(-2px); }
+
+  .stats-row {
+    display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+    margin-top: 4rem; padding-top: 3rem;
+    border-top: 1px solid var(--glass-border);
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Sora', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--blue-200); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; padding: 4px 12px; border-radius: 100px;
+    background: rgba(55,138,221,0.1); border: 1px solid rgba(55,138,221,0.25);
+    font-size: 0.75rem; color: var(--blue-200); margin-bottom: 1rem; letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700; line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 1rem;
+  }
+  .section-sub { font-size: 1rem; color: var(--text-secondary); line-height: 1.7; max-width: 560px; }
+
+  .card-grid { display: grid; gap: 1.5rem; margin-top: 3rem; }
+  .card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card-grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 1.75rem; transition: all 0.25s;
+  }
+  .card:hover { background: rgba(55,138,221,0.06); border-color: rgba(55,138,221,0.3); transform: translateY(-3px); }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(55,138,221,0.15); display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem; margin-bottom: 1.25rem;
+  }
+  .card h3 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; }
+
+  .product-hero {
+    background: linear-gradient(135deg, rgba(55,138,221,0.08) 0%, transparent 60%);
+    border-radius: 20px; padding: 3rem; margin-bottom: 3rem;
+    border: 1px solid var(--card-border);
+  }
+  .product-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 100px;
+    background: rgba(55,138,221,0.15); border: 1px solid rgba(55,138,221,0.3);
+    font-size: 0.78rem; color: var(--blue-200); margin-bottom: 1rem;
+  }
+  .feature-list { list-style: none; margin-top: 1.5rem; }
+  .feature-list li {
+    padding: 0.6rem 0; font-size: 0.9rem; color: var(--text-secondary);
+    display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--glass-border);
+  }
+  .feature-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue-400); flex-shrink: 0; }
+
+  .blog-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; overflow: hidden; transition: all 0.25s; cursor: pointer;
+  }
+  .blog-card:hover { transform: translateY(-3px); border-color: rgba(55,138,221,0.3); }
+  .blog-img { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+  .blog-body { padding: 1.25rem; }
+  .blog-tag { font-size: 0.72rem; color: var(--blue-200); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .blog-card h3 { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; line-height: 1.4; }
+  .blog-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+  .blog-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 1rem; }
+
+  .form-group { margin-bottom: 1.25rem; }
+  label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
+  input, textarea, select {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+    color: var(--text-primary); font-size: 0.9rem; font-family: inherit;
+    transition: border-color 0.2s; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--blue-400); }
+  textarea { resize: vertical; min-height: 120px; }
+  select option { background: #071832; }
+
+  .demo-wrapper { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start; }
+  .demo-perks { list-style: none; margin-top: 1.5rem; }
+  .demo-perks li {
+    padding: 0.75rem 0; display: flex; gap: 12px; align-items: flex-start;
+    border-bottom: 1px solid var(--glass-border); font-size: 0.9rem; color: var(--text-secondary);
+  }
+  .perk-icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(55,138,221,0.15); display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  }
+
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .team-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.75rem; text-align: center; }
+  .team-avatar {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 700; font-family: 'Sora', sans-serif;
+    border: 2px solid var(--card-border);
+  }
+  .team-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+  .team-role { font-size: 0.8rem; color: var(--text-muted); }
+
+  .product-link-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 2rem; cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .product-link-card:hover { background: rgba(55,138,221,0.06); border-color: rgba(55,138,221,0.35); transform: translateX(4px); }
+  .product-link-card .arrow { font-size: 1.2rem; color: var(--blue-400); transition: transform 0.2s; }
+  .product-link-card:hover .arrow { transform: translateX(4px); }
+
+  .page-header { padding: 4rem 2rem 2rem; text-align: center; }
+  .page-header p { font-size: 1rem; color: var(--text-secondary); margin-top: 0.75rem; }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px;
+    background: transparent; border: 1px solid var(--card-border);
+    color: var(--text-secondary); font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 2rem;
+  }
+  .back-btn:hover { background: var(--glass); color: var(--text-primary); }
+
+  .success-msg {
+    display: none; padding: 1rem 1.25rem; border-radius: 10px;
+    background: rgba(55,138,221,0.12); border: 1px solid rgba(55,138,221,0.3);
+    color: var(--blue-200); font-size: 0.9rem; margin-top: 1rem; text-align: center;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--glass-border); margin: 3rem 0; }
+
+  @media (max-width: 768px) {
+    .demo-wrapper { grid-template-columns: 1fr; }
+    .nav-links .nav-link:not(.nav-cta) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">
+    <div class="logo-dot"></div>
+    NovaSaaS
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="showPage('home')">Home</button>
+    <div class="nav-dropdown">
+      <button class="nav-link" id="nav-products">Products ▾</button>
+      <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-item" onclick="showPage('products')">All Products</div>
+        <div class="nav-dropdown-item" onclick="showPage('product1')">⚡ FlowEngine</div>
+        <div class="nav-dropdown-item" onclick="showPage('product2')">🔐 ShieldAuth</div>
+        <div class="nav-dropdown-item" onclick="showPage('product3')">📊 DataLens</div>
+      </div>
+    </div>
+    <button class="nav-link" onclick="showPage('about')">About</button>
+    <button class="nav-link" onclick="showPage('blog')">Blog</button>
+    <button class="nav-link" onclick="showPage('contact')">Contact</button>
+    <button class="nav-cta" onclick="showPage('demo')">Book a Demo</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><div class="badge-dot"></div>Now in public beta — join 4,000+ teams</div>
+      <h1>The platform that makes your <span class="gradient-text">data work harder</span></h1>
+      <p class="hero-sub">NovaSaaS brings together automation, security, and analytics into one seamless platform. Ship faster, scale smarter, sleep better.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('demo')">Book a Free Demo</button>
+        <button class="btn-outline" onclick="showPage('products')">Explore Products →</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-num">4K+</div><div class="stat-label">Teams worldwide</div></div>
+        <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-label">Uptime SLA</div></div>
+        <div class="stat-item"><div class="stat-num">3.2×</div><div class="stat-label">Avg. productivity gain</div></div>
+        <div class="stat-item"><div class="stat-num">SOC2</div><div class="stat-label">Certified</div></div>
+      </div>
+    </div>
+  </div>
+  <section style="background: rgba(55,138,221,0.03); border-top: 1px solid var(--glass-border);">
+    <div class="container">
+      <div class="section-tag">Why NovaSaaS</div>
+      <h2>Everything you need, <span class="gradient-text">nothing you don't</span></h2>
+      <p class="section-sub">Three powerful products. One unified platform. Built for teams that move fast and demand reliability.</p>
+      <div class="card-grid card-grid-3">
+        <div class="card" onclick="showPage('product1')" style="cursor:pointer"><div class="card-icon">⚡</div><h3>FlowEngine</h3><p>Visual workflow automation that connects your tools, eliminates repetitive tasks, and keeps your pipelines running 24/7.</p></div>
+        <div class="card" onclick="showPage('product2')" style="cursor:pointer"><div class="card-icon">🔐</div><h3>ShieldAuth</h3><p>Enterprise-grade authentication and access management. SSO, MFA, and role-based permissions out of the box.</p></div>
+        <div class="card" onclick="showPage('product3')" style="cursor:pointer"><div class="card-icon">📊</div><h3>DataLens</h3><p>Real-time analytics dashboards that surface insights before they become problems. No SQL required.</p></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 style="text-align:center; margin-bottom: 3rem;">Trusted by forward-thinking teams</h2>
+      <div class="card-grid card-grid-2">
+        <div class="card"><p style="font-size:1rem; line-height:1.7; color:var(--text-secondary); font-style:italic;">"NovaSaaS cut our onboarding time by 60%. The FlowEngine alone paid for itself in the first month."</p><div style="margin-top:1.25rem; display:flex; align-items:center; gap:10px;"><div class="team-avatar" style="width:40px; height:40px; font-size:1rem; background:rgba(55,138,221,0.2);">SR</div><div><div style="font-size:0.9rem; font-weight:500;">Sarah R.</div><div style="font-size:0.78rem; color:var(--text-muted);">CTO, Acme Corp</div></div></div></div>
+        <div class="card"><p style="font-size:1rem; line-height:1.7; color:var(--text-secondary); font-style:italic;">"ShieldAuth made our SOC2 audit a breeze. Compliance used to be a nightmare — now it's automated."</p><div style="margin-top:1.25rem; display:flex; align-items:center; gap:10px;"><div class="team-avatar" style="width:40px; height:40px; font-size:1rem; background:rgba(55,138,221,0.2);">JM</div><div><div style="font-size:0.9rem; font-weight:500;">James M.</div><div style="font-size:0.78rem; color:var(--text-muted);">VP Engineering, Nexify</div></div></div></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div style="background: linear-gradient(135deg, rgba(55,138,221,0.15), rgba(24,95,165,0.2)); border: 1px solid rgba(55,138,221,0.3); border-radius: 20px; padding: 3.5rem; text-align: center;">
+        <h2 style="margin-bottom: 1rem;">Ready to transform your workflow?</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Join thousands of teams already using NovaSaaS. Get a personalised demo in 30 minutes.</p>
+        <button class="btn-primary" onclick="showPage('demo')">Book Your Free Demo</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCTS LIST -->
+<div class="page" id="page-products">
+  <div class="page-header"><div class="section-tag">Our Products</div><h2>Three tools. One platform.</h2><p>Select a product to explore its features, use cases, and pricing.</p></div>
+  <section style="padding-top: 0;"><div class="container" style="max-width: 800px;"><div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="product-link-card" onclick="showPage('product1')"><div style="display:flex; align-items:center; gap:1.25rem;"><div class="card-icon" style="margin:0">⚡</div><div><h3 style="font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:600;">FlowEngine</h3><p style="font-size:0.88rem; color:var(--text-secondary); margin-top:3px;">Visual workflow automation for modern teams</p></div></div><div class="arrow">→</div></div>
+    <div class="product-link-card" onclick="showPage('product2')"><div style="display:flex; align-items:center; gap:1.25rem;"><div class="card-icon" style="margin:0">🔐</div><div><h3 style="font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:600;">ShieldAuth</h3><p style="font-size:0.88rem; color:var(--text-secondary); margin-top:3px;">Enterprise authentication & access management</p></div></div><div class="arrow">→</div></div>
+    <div class="product-link-card" onclick="showPage('product3')"><div style="display:flex; align-items:center; gap:1.25rem;"><div class="card-icon" style="margin:0">📊</div><div><h3 style="font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:600;">DataLens</h3><p style="font-size:0.88rem; color:var(--text-secondary); margin-top:3px;">Real-time analytics and business intelligence</p></div></div><div class="arrow">→</div></div>
+  </div></div></section>
+</div>
+
+<!-- PRODUCT 1 -->
+<div class="page" id="page-product1">
+  <section><div class="container" style="max-width:900px;">
+    <button class="back-btn" onclick="showPage('products')">← Back to Products</button>
+    <div class="product-hero"><div class="product-badge">⚡ Automation</div><h1 style="font-size:clamp(1.8rem,4vw,2.8rem);">FlowEngine</h1><p style="color:var(--text-secondary); margin-top:0.75rem; font-size:1rem; line-height:1.7;">Visual workflow automation that connects your tools, eliminates manual work, and keeps your business running while you sleep.</p><div style="margin-top:2rem; display:flex; gap:12px; flex-wrap:wrap;"><button class="btn-primary" onclick="showPage('demo')">Book a Demo</button><button class="btn-outline">Start Free Trial</button></div></div>
+    <div class="card-grid card-grid-3">
+      <div class="card"><div class="card-icon">🔗</div><h3>No-code builder</h3><p>Drag-and-drop interface to build complex workflows without writing a single line of code.</p></div>
+      <div class="card"><div class="card-icon">🔄</div><h3>200+ integrations</h3><p>Connect to Slack, Salesforce, HubSpot, Jira, and 200+ other tools in minutes.</p></div>
+      <div class="card"><div class="card-icon">📈</div><h3>Real-time monitoring</h3><p>Live dashboards showing every workflow run, success rate, and error with full replay support.</p></div>
+    </div>
+    <hr class="divider">
+    <h3 style="font-family:'Sora',sans-serif; font-weight:600; margin-bottom:1rem;">Full feature list</h3>
+    <ul class="feature-list"><li>Visual drag-and-drop workflow builder</li><li>Conditional branching and loop logic</li><li>Webhook triggers and scheduled runs</li><li>200+ pre-built connectors</li><li>Error handling and automatic retries</li><li>Audit logs and version history</li><li>Team collaboration and sharing</li><li>REST API for custom integrations</li></ul>
+  </div></section>
+</div>
+
+<!-- PRODUCT 2 -->
+<div class="page" id="page-product2">
+  <section><div class="container" style="max-width:900px;">
+    <button class="back-btn" onclick="showPage('products')">← Back to Products</button>
+    <div class="product-hero"><div class="product-badge">🔐 Security</div><h1 style="font-size:clamp(1.8rem,4vw,2.8rem);">ShieldAuth</h1><p style="color:var(--text-secondary); margin-top:0.75rem; font-size:1rem; line-height:1.7;">Enterprise authentication and access management built for security teams who need compliance without complexity.</p><div style="margin-top:2rem; display:flex; gap:12px; flex-wrap:wrap;"><button class="btn-primary" onclick="showPage('demo')">Book a Demo</button><button class="btn-outline">Start Free Trial</button></div></div>
+    <div class="card-grid card-grid-3">
+      <div class="card"><div class="card-icon">🛡️</div><h3>SSO & MFA</h3><p>Single sign-on with SAML 2.0, OIDC, and multi-factor authentication built in.</p></div>
+      <div class="card"><div class="card-icon">👥</div><h3>RBAC</h3><p>Role-based access control with granular permissions across all your apps and APIs.</p></div>
+      <div class="card"><div class="card-icon">📋</div><h3>Compliance-ready</h3><p>SOC 2, GDPR, HIPAA compliance tools baked into the platform from day one.</p></div>
+    </div>
+    <hr class="divider">
+    <h3 style="font-family:'Sora',sans-serif; font-weight:600; margin-bottom:1rem;">Full feature list</h3>
+    <ul class="feature-list"><li>SAML 2.0 and OIDC single sign-on</li><li>TOTP, SMS, and hardware key MFA</li><li>Role-based and attribute-based access control</li><li>Session management and device trust</li><li>Anomaly detection and risk scoring</li><li>SOC 2 and GDPR audit reports</li><li>Directory sync (LDAP / Active Directory)</li><li>Developer-friendly SDKs and APIs</li></ul>
+  </div></section>
+</div>
+
+<!-- PRODUCT 3 -->
+<div class="page" id="page-product3">
+  <section><div class="container" style="max-width:900px;">
+    <button class="back-btn" onclick="showPage('products')">← Back to Products</button>
+    <div class="product-hero"><div class="product-badge">📊 Analytics</div><h1 style="font-size:clamp(1.8rem,4vw,2.8rem);">DataLens</h1><p style="color:var(--text-secondary); margin-top:0.75rem; font-size:1rem; line-height:1.7;">Real-time analytics dashboards that surface the insights your business needs — no data team or SQL knowledge required.</p><div style="margin-top:2rem; display:flex; gap:12px; flex-wrap:wrap;"><button class="btn-primary" onclick="showPage('demo')">Book a Demo</button><button class="btn-outline">Start Free Trial</button></div></div>
+    <div class="card-grid card-grid-3">
+      <div class="card"><div class="card-icon">⚡</div><h3>Real-time updates</h3><p>Dashboards that refresh every second. See what's happening now, not what happened yesterday.</p></div>
+      <div class="card"><div class="card-icon">🤖</div><h3>AI-powered insights</h3><p>Automatic anomaly detection and trend forecasting so you act before issues escalate.</p></div>
+      <div class="card"><div class="card-icon">🎨</div><h3>No-code builder</h3><p>Drag-and-drop dashboard builder with 30+ chart types. Shareable with a single link.</p></div>
+    </div>
+    <hr class="divider">
+    <h3 style="font-family:'Sora',sans-serif; font-weight:600; margin-bottom:1rem;">Full feature list</h3>
+    <ul class="feature-list"><li>Real-time streaming data pipelines</li><li>30+ chart and visualisation types</li><li>AI anomaly detection and alerts</li><li>Scheduled email and Slack reports</li><li>Role-based dashboard sharing</li><li>Connect any SQL, NoSQL, or REST source</li><li>Embedded analytics for your own product</li><li>White-labelling for agencies</li></ul>
+  </div></section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="page-header"><div class="section-tag">About Us</div><h2>Built by builders, <span class="gradient-text">for builders</span></h2><p>We started NovaSaaS because we were tired of stitching together five different tools to do one job.</p></div>
+  <section style="padding-top:0;"><div class="container">
+    <div class="card-grid card-grid-2">
+      <div><h3 style="font-family:'Sora',sans-serif; font-size:1.4rem; font-weight:600; margin-bottom:1rem;">Our mission</h3><p style="color:var(--text-secondary); line-height:1.8;">We believe great software should remove friction, not add it. Every feature we ship is tested against one question: does this make our customers' lives meaningfully easier?</p><p style="color:var(--text-secondary); line-height:1.8; margin-top:1rem;">Founded in 2021 in San Francisco, we've grown to 80+ team members across 12 countries — all remote, all async-first.</p></div>
+      <div class="card-grid" style="gap:1rem; margin-top:0;">
+        <div class="card" style="padding:1.25rem;"><div class="stat-num" style="font-size:1.5rem;">2021</div><div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Founded</div></div>
+        <div class="card" style="padding:1.25rem;"><div class="stat-num" style="font-size:1.5rem;">80+</div><div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Team members</div></div>
+        <div class="card" style="padding:1.25rem;"><div class="stat-num" style="font-size:1.5rem;">$24M</div><div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Series A raised</div></div>
+        <div class="card" style="padding:1.25rem;"><div class="stat-num" style="font-size:1.5rem;">12</div><div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Countries</div></div>
+      </div>
+    </div>
+    <h3 style="font-family:'Sora',sans-serif; font-size:1.4rem; font-weight:600; margin-top:3rem;">Meet the leadership team</h3>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar" style="background:rgba(55,138,221,0.2); color:var(--blue-200);">AL</div><div class="team-name">Alex Liu</div><div class="team-role">CEO & Co-founder</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(55,138,221,0.15); color:var(--blue-200);">PK</div><div class="team-name">Priya Kapoor</div><div class="team-role">CTO & Co-founder</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(55,138,221,0.1); color:var(--blue-200);">TN</div><div class="team-name">Tom Nakamura</div><div class="team-role">VP of Product</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(55,138,221,0.18); color:var(--blue-200);">ES</div><div class="team-name">Elena Santos</div><div class="team-role">Head of Design</div></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- BLOG -->
+<div class="page" id="page-blog">
+  <div class="page-header"><div class="section-tag">Blog</div><h2>Insights & updates</h2><p>Product news, engineering deep-dives, and thought leadership from the NovaSaaS team.</p></div>
+  <section style="padding-top:0;"><div class="container"><div class="card-grid card-grid-3">
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(55,138,221,0.2),rgba(24,95,165,0.1));">⚡</div><div class="blog-body"><div class="blog-tag">Product Update</div><h3>Introducing FlowEngine 2.0: Smarter automation, less setup</h3><p>We rewrote the workflow engine from scratch. Here's what's new and why it matters for your team.</p><div class="blog-meta">March 12, 2026 · 6 min read</div></div></div>
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(55,138,221,0.15),rgba(7,24,50,0.3));">🔐</div><div class="blog-body"><div class="blog-tag">Security</div><h3>How to pass your SOC 2 audit without losing your mind</h3><p>A practical guide from a team that's been through it three times. What actually matters and what doesn't.</p><div class="blog-meta">February 28, 2026 · 9 min read</div></div></div>
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(24,95,165,0.2),rgba(55,138,221,0.05));">📊</div><div class="blog-body"><div class="blog-tag">Engineering</div><h3>Building real-time dashboards at scale: our architecture</h3><p>How DataLens serves 50 million dashboard refreshes per day with sub-100ms latency.</p><div class="blog-meta">February 14, 2026 · 12 min read</div></div></div>
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(55,138,221,0.1),rgba(24,95,165,0.15));">🚀</div><div class="blog-body"><div class="blog-tag">Company</div><h3>NovaSaaS raises $24M Series A to accelerate growth</h3><p>We're thrilled to announce our Series A. Here's what we're building next.</p><div class="blog-meta">January 30, 2026 · 4 min read</div></div></div>
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(55,138,221,0.12),rgba(7,24,50,0.2));">💡</div><div class="blog-body"><div class="blog-tag">Tips</div><h3>5 workflow automations every SaaS team should have</h3><p>The most common manual tasks we see teams still doing by hand — and how to fix them in minutes.</p><div class="blog-meta">January 18, 2026 · 7 min read</div></div></div>
+    <div class="blog-card"><div class="blog-img" style="background:linear-gradient(135deg,rgba(24,95,165,0.18),rgba(55,138,221,0.08));">🌍</div><div class="blog-body"><div class="blog-tag">Culture</div><h3>How we built a remote-first culture across 12 countries</h3><p>The principles, tools, and rituals that keep 80 people aligned across time zones.</p><div class="blog-meta">January 5, 2026 · 8 min read</div></div></div>
+  </div></div></section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <div class="page-header"><div class="section-tag">Contact</div><h2>Get in touch</h2><p>We'd love to hear from you. Our team responds within one business day.</p></div>
+  <section style="padding-top:0;"><div class="container" style="max-width:900px;">
+    <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:3rem; align-items:start;">
+      <div><div class="card-grid" style="margin:0; gap:1rem;">
+        <div class="card" style="padding:1.25rem;"><div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Email us</div><div style="font-size:0.9rem; color:var(--blue-200);">hello@novasaas.io</div></div>
+        <div class="card" style="padding:1.25rem;"><div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Response time</div><div style="font-size:0.9rem;">Within 1 business day</div></div>
+        <div class="card" style="padding:1.25rem;"><div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Sales & demos</div><div style="font-size:0.9rem; color:var(--blue-200);">sales@novasaas.io</div></div>
+      </div></div>
+      <div class="card">
+        <div class="form-group"><label>Full name</label><input type="text" placeholder="Jane Smith"></div>
+        <div class="form-group"><label>Work email</label><input type="email" placeholder="jane@company.com"></div>
+        <div class="form-group"><label>Subject</label><select><option>General enquiry</option><option>Sales</option><option>Support</option><option>Partnership</option></select></div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell us how we can help..."></textarea></div>
+        <button class="btn-primary" style="width:100%;" onclick="submitForm('contact-success')">Send Message</button>
+        <div class="success-msg" id="contact-success">✓ Message sent! We'll be in touch soon.</div>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- BOOK A DEMO -->
+<div class="page" id="page-demo">
+  <div class="page-header"><div class="section-tag">Book a Demo</div><h2>See NovaSaaS <span class="gradient-text">in action</span></h2><p>A personalised 30-minute walkthrough with one of our product experts. No sales pressure, just value.</p></div>
+  <section style="padding-top:0;"><div class="container" style="max-width:960px;">
+    <div class="demo-wrapper">
+      <div>
+        <h3 style="font-family:'Sora',sans-serif; font-size:1.25rem; font-weight:600; margin-bottom:0.5rem;">What to expect</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">We'll tailor the session to your team's specific workflow and pain points.</p>
+        <ul class="demo-perks">
+          <li><div class="perk-icon">🎯</div><div><strong style="font-weight:500;">Personalised walkthrough</strong><br><span style="font-size:0.82rem; color:var(--text-muted);">We focus on your use case, not a generic pitch</span></div></li>
+          <li><div class="perk-icon">⏱️</div><div><strong style="font-weight:500;">30 minutes, no fluff</strong><br><span style="font-size:0.82rem; color:var(--text-muted);">Respect for your time is built into how we sell</span></div></li>
+          <li><div class="perk-icon">🔓</div><div><strong style="font-weight:500;">Immediate trial access</strong><br><span style="font-size:0.82rem; color:var(--text-muted);">Walk away with a 14-day trial, no card required</span></div></li>
+          <li><div class="perk-icon">💬</div><div><strong style="font-weight:500;">Q&A with a product expert</strong><br><span style="font-size:0.82rem; color:var(--text-muted);">Real engineers, not just sales reps</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:600; margin-bottom:1.5rem;">Book your slot</h3>
+        <div class="form-group"><label>Full name</label><input type="text" placeholder="Jane Smith"></div>
+        <div class="form-group"><label>Work email</label><input type="email" placeholder="jane@company.com"></div>
+        <div class="form-group"><label>Company name</label><input type="text" placeholder="Acme Corp"></div>
+        <div class="form-group"><label>Team size</label><select><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div>
+        <div class="form-group"><label>Product(s) of interest</label><select><option>All products</option><option>FlowEngine</option><option>ShieldAuth</option><option>DataLens</option></select></div>
+        <div class="form-group"><label>Preferred time slot</label><select><option>Morning (9–12)</option><option>Afternoon (12–5)</option><option>Flexible</option></select></div>
+        <button class="btn-primary" style="width:100%; padding:14px;" onclick="submitForm('demo-success')">Book My Free Demo →</button>
+        <div class="success-msg" id="demo-success">🎉 Booked! Check your email for the calendar invite.</div>
+        <p style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:0.75rem;">No credit card required · Cancel anytime</p>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<footer style="border-top: 1px solid var(--glass-border); padding: 2.5rem 2rem; text-align:center;">
+  <div style="font-family:'Sora',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:0.5rem; display:flex; align-items:center; gap:6px; justify-content:center;"><div class="logo-dot"></div>NovaSaaS</div>
+  <p style="font-size:0.82rem; color:var(--text-muted);">© 2026 NovaSaaS Inc. · San Francisco, CA</p>
+</footer>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + id);
+  if (el) { el.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+function submitForm(successId) {
+  const msg = document.getElementById(successId);
+  if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 5000); }
+}
+</script>
+</body>
+</html>
